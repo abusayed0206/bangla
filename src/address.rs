@@ -1,6 +1,6 @@
+use crate::geo_data::{DISTRICTS, DIVISIONS, UNIONS, UPAZILAS};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
-use crate::geo_data::{DIVISIONS, DISTRICTS, UPAZILAS, UNIONS};
 
 /// Errors for address operations.
 #[derive(Debug, Error)]
@@ -74,10 +74,7 @@ impl BanglaAddress {
     /// assert_eq!(addr.division.name, "ঢাকা");
     /// assert_eq!(addr.district.name, "ঢাকা");
     /// ```
-    pub fn new(
-        division_code: &str,
-        district_code: &str,
-    ) -> Self {
+    pub fn new(division_code: &str, district_code: &str) -> Self {
         let division = DIVISIONS
             .iter()
             .find(|(code, _)| *code == division_code)
@@ -113,8 +110,8 @@ impl BanglaAddress {
         }
     }
 
-    /// Set the upazila by name or geo code. 
-    /// 
+    /// Set the upazila by name or geo code.
+    ///
     /// Automatically looks up the provided query against the internal upazila database for the
     /// currently set district. If a match is found, it populates both the geo-code and the exact name.
     ///
@@ -128,8 +125,9 @@ impl BanglaAddress {
     pub fn with_upazila(mut self, query: impl Into<String>) -> Self {
         let q = query.into();
         let district_code = &self.district.geo_code;
-        
-        let found = UPAZILAS.iter()
+
+        let found = UPAZILAS
+            .iter()
             .find(|(dist, code, name)| dist == district_code && (*code == q || *name == q));
 
         if let Some((_, code, name)) = found {
@@ -148,7 +146,7 @@ impl BanglaAddress {
     }
 
     /// Set the union by name or geo code.
-    /// 
+    ///
     /// Automatically looks up the provided query against the internal union database for the
     /// currently set upazila.
     ///
@@ -163,10 +161,11 @@ impl BanglaAddress {
     /// ```
     pub fn with_union(mut self, query: impl Into<String>) -> Self {
         let q = query.into();
-        
+
         if let Some(upz) = &self.upazila {
             let upz_code = &upz.geo_code;
-            let found = UNIONS.iter()
+            let found = UNIONS
+                .iter()
                 .find(|(u_code, code, name)| u_code == upz_code && (*code == q || *name == q));
 
             if let Some((_, code, name)) = found {
@@ -177,13 +176,13 @@ impl BanglaAddress {
                 return self;
             }
         }
-        
+
         // Fallback if upazila is not set or not found
         self.union = Some(AddressComponent {
             geo_code: q.clone(),
             name: q,
         });
-        
+
         self
     }
 
@@ -221,7 +220,7 @@ impl BanglaAddress {
     }
 
     /// Formats as a single-line postal address in Bengali.
-    /// 
+    ///
     /// Order: House, Area, Union, Upazila, District, Division, Postal Code, Bangladesh
     ///
     /// # Examples
@@ -233,13 +232,23 @@ impl BanglaAddress {
     /// ```
     pub fn format(&self) -> String {
         let mut parts = Vec::new();
-        if let Some(ref h) = self.house   { parts.push(h.clone()); }
-        if let Some(ref a) = self.area    { parts.push(a.clone()); }
-        if let Some(ref u) = self.union   { parts.push(u.name.clone()); }
-        if let Some(ref upz) = self.upazila { parts.push(upz.name.clone()); }
+        if let Some(ref h) = self.house {
+            parts.push(h.clone());
+        }
+        if let Some(ref a) = self.area {
+            parts.push(a.clone());
+        }
+        if let Some(ref u) = self.union {
+            parts.push(u.name.clone());
+        }
+        if let Some(ref upz) = self.upazila {
+            parts.push(upz.name.clone());
+        }
         parts.push(self.district.name.clone());
         parts.push(self.division.name.clone());
-        if let Some(ref p) = self.postal_code { parts.push(p.clone()); }
+        if let Some(ref p) = self.postal_code {
+            parts.push(p.clone());
+        }
         parts.push("বাংলাদেশ".to_string());
         parts.join(", ")
     }
@@ -259,7 +268,9 @@ impl BanglaAddress {
 /// assert_eq!(div.geo_code, "3");
 /// ```
 pub fn find_division(query: &str) -> Option<AddressComponent> {
-    DIVISIONS.iter().find(|(code, name)| *code == query || *name == query)
+    DIVISIONS
+        .iter()
+        .find(|(code, name)| *code == query || *name == query)
         .map(|(code, name)| AddressComponent {
             geo_code: code.to_string(),
             name: name.to_string(),
@@ -297,7 +308,9 @@ pub fn districts_in_division(division_code: &str) -> Vec<AddressComponent> {
 /// assert_eq!(dist.geo_code, "08");
 /// ```
 pub fn find_district(query: &str) -> Option<AddressComponent> {
-    DISTRICTS.iter().find(|(_, dc, bn)| *dc == query || *bn == query)
+    DISTRICTS
+        .iter()
+        .find(|(_, dc, bn)| *dc == query || *bn == query)
         .map(|(_, dc, bn)| AddressComponent {
             geo_code: dc.to_string(),
             name: bn.to_string(),
