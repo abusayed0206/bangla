@@ -45,7 +45,23 @@ fn main() {
 }
 ```
 
-### 2. Number & Currency Formatting
+### 2. Month Calendar Generation
+Generate the full 31 or 30 days of a specific Bengali month (automatically handles leap years!):
+
+```rust
+use bangla::date::{bangla_month_calendar, BanglaMonth};
+
+fn main() {
+    // Generate all days for Falgun 1430 (Leap Year, so it will have 30 days)
+    let falgun_days = bangla_month_calendar(1430, BanglaMonth::Falgun).unwrap();
+    
+    assert_eq!(falgun_days.len(), 30);
+    assert_eq!(falgun_days[29].day_bn, "৩০");
+    assert_eq!(falgun_days[29].formatted_bn, "৩০ ফাল্গুন ১৪৩০");
+}
+```
+
+### 3. Number & Currency Formatting
 Convert and format numerical values into Bengali text and currency formats:
 
 ```rust
@@ -70,7 +86,7 @@ fn main() {
 }
 ```
 
-### 3. Bangladeshi Address Builder
+### 4. Bangladeshi Address Builder
 Create valid Bangladeshi addresses using exact geo-codes and Bengali strings mapping natively to a JSON structure:
 
 ```rust
@@ -105,7 +121,7 @@ fn main() {
           "name": "ঢাকা"
         },
         "upazila": {
-          "geoCode": "06", // (Automatically found!)
+          "geoCode": "01", // (Automatically found!)
           "name": "মিরপুর"
         },
         "union": {
@@ -119,6 +135,9 @@ fn main() {
 }
 ```
 
+
+## Contributing
+Contributions are always welcome! If you find any issues or have feature requests, please open an issue or submit a pull request on the [GitHub repository](https://github.com/abusayed0206/bangla).
 
 ## License
 MIT License
